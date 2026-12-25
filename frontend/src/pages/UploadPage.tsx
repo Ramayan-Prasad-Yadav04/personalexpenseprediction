@@ -8,7 +8,8 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { CategoryBadge } from '../components/CategoryBadge';
-import { apiRequest, getApiUrl } from '../lib/api';
+import { apiRequest, getApiUrl, isUsingLocalMode } from '../lib/api';
+import { getSampleCsvContent } from '../lib/localEngine';
 import { formatDate, formatINR } from '../lib/format';
 import type { UploadBatch, UploadResult } from '../types';
 
@@ -69,14 +70,26 @@ export const UploadPage: React.FC<{ onDataMutated: () => void }> = ({ onDataMuta
             and refreshes forecasts
           </p>
         </div>
-        <a
-          href={getApiUrl('/api/upload/sample-csv')}
-          download="sample_upi_statement.csv"
+        <button
+          type="button"
+          onClick={() => {
+            if (isUsingLocalMode()) {
+              const blob = new Blob([getSampleCsvContent()], { type: 'text/csv;charset=utf-8;' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'sample_upi_statement.csv';
+              a.click();
+              URL.revokeObjectURL(url);
+            } else {
+              window.location.href = getApiUrl('/api/upload/sample-csv');
+            }
+          }}
           className="btn-ghost"
         >
           <Download className="h-4 w-4" />
           Download Sample CSV
-        </a>
+        </button>
       </div>
 
       {/* Dropzone */}

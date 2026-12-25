@@ -183,7 +183,6 @@ export const AuthPage: React.FC = () => {
                 <label className="label-text">Full Name</label>
                 <input
                   type="text"
-                  required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g., Ramayan Prasad Yadav"
@@ -193,23 +192,20 @@ export const AuthPage: React.FC = () => {
             )}
 
             <div>
-              <label className="label-text">Email Address</label>
+              <label className="label-text">Email or Username (anything works)</label>
               <input
-                type="email"
-                required
+                type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder="Enter anything or leave blank"
                 className="input-field"
               />
             </div>
 
             <div>
-              <label className="label-text">Password</label>
+              <label className="label-text">Password (optional)</label>
               <input
                 type="password"
-                required
-                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"

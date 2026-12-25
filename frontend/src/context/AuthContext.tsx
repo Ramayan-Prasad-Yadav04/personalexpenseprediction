@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { apiRequest, getStoredToken, setStoredToken } from '../lib/api';
+import { apiRequest, getStoredToken, isUsingLocalMode, setStoredToken } from '../lib/api';
 import type { TokenResponse, User } from '../types';
 
 interface AuthContextValue {
@@ -18,6 +18,7 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const LOGOUT_FLAG = 'artha_signed_out';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -25,17 +26,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const refreshUser = async () => {
     const token = getStoredToken();
+    const explicitlySignedOut = localStorage.getItem(LOGOUT_FLAG) === '1';
+
     if (!token) {
-      setUser(null);
+      // Auto-open dashboard straight away when no backend login wall is needed
+      if (!explicitlySignedOut && isUsingLocalMode()) {
+        try {
+          const res = await apiRequest<TokenResponse>('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ email: 'demo@expenseai.in', password: '' }),
+          });
+          setStoredToken(res.access_token);
+          setUser(res.user);
+        } catch {
+          setUser(null);
+        }
+      } else {
+        setUser(null);
+      }
       setLoading(false);
       return;
     }
+
     try {
       const me = await apiRequest<User>('/api/auth/me');
       setUser(me);
     } catch {
-      setStoredToken(null);
-      setUser(null);
+      // Even if old token expired, enter seamlessly in local mode
+      if (isUsingLocalMode()) {
+        const res = await apiRequest<TokenResponse>('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email: 'demo@expenseai.in', password: '' }),
+        });
+        setStoredToken(res.access_token);
+        setUser(res.user);
+      } else {
+        setStoredToken(null);
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }
@@ -46,6 +74,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (email: string, password: string) => {
+    localStorage.removeItem(LOGOUT_FLAG);
     const res = await apiRequest<TokenResponse>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
@@ -61,6 +90,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     monthly_income: number;
     savings_goal: number;
   }) => {
+    localStorage.removeItem(LOGOUT_FLAG);
     const res = await apiRequest<TokenResponse>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -70,6 +100,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    localStorage.setItem(LOGOUT_FLAG, '1');
     setStoredToken(null);
     setUser(null);
   };
