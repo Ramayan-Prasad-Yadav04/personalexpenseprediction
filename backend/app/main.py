@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.config import CORS_ORIGINS, DEMO_EMAIL, DEMO_PASSWORD
+from app.config import CORS_ORIGINS, CORS_ORIGIN_REGEX, DEMO_EMAIL, DEMO_PASSWORD
 from app.database import SessionLocal, init_db
 from app.routers import anomalies, auth, budgets, dashboard, forecast, transactions, upload
 from app.services.pipeline import seed_demo_user_if_missing
@@ -31,6 +31,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

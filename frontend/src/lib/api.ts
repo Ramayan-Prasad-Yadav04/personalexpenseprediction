@@ -1,5 +1,11 @@
 const TOKEN_KEY = 'artha_expense_jwt';
 
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+export function getApiUrl(path: string): string {
+  return `${API_BASE_URL}${path}`;
+}
+
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -36,7 +42,7 @@ export async function apiRequest<T>(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(getApiUrl(path), {
     ...options,
     headers,
   });

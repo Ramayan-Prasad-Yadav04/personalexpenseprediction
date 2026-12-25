@@ -8,7 +8,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { CategoryBadge } from '../components/CategoryBadge';
-import { apiRequest } from '../lib/api';
+import { apiRequest, getApiUrl } from '../lib/api';
 import { formatDate, formatINR } from '../lib/format';
 import type { UploadBatch, UploadResult } from '../types';
 
@@ -70,7 +70,7 @@ export const UploadPage: React.FC<{ onDataMutated: () => void }> = ({ onDataMuta
           </p>
         </div>
         <a
-          href="/api/upload/sample-csv"
+          href={getApiUrl('/api/upload/sample-csv')}
           download="sample_upi_statement.csv"
           className="btn-ghost"
         >

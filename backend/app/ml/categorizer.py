@@ -1,3 +1,4 @@
+import inspect
 from pathlib import Path
 from typing import Optional
 
@@ -9,6 +10,13 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score, precision_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import FeatureUnion
+
+
+def _make_logistic_regression() -> LogisticRegression:
+    params = inspect.signature(LogisticRegression.__init__).parameters
+    if "alpha" in params:
+        return LogisticRegression(max_iter=1000, alpha=1.0 / 3.0)
+    return LogisticRegression(max_iter=1000, C=3.0)
 
 from app.config import CATEGORIES, MODELS_DIR
 from app.ml.cleaner import clean_narration
@@ -204,7 +212,7 @@ class ExpenseCategorizer:
         X_tr = eval_vec.fit_transform(x_tr)
         X_te = eval_vec.transform(x_te)
 
-        base_eval = LogisticRegression(max_iter=1000, alpha=1.0 / 3.0)
+        base_eval = _make_logistic_regression()
         eval_clf = CalibratedClassifierCV(base_eval, cv=3, method="sigmoid")
         eval_clf.fit(X_tr, y_tr)
         preds = eval_clf.predict(X_te)
@@ -219,7 +227,7 @@ class ExpenseCategorizer:
         final_vec = self._build_vectorizer()
         X_all = final_vec.fit_transform(texts)
         final_clf = CalibratedClassifierCV(
-            LogisticRegression(max_iter=1000, alpha=1.0 / 3.0), cv=3, method="sigmoid"
+            _make_logistic_regression(), cv=3, method="sigmoid"
         )
         final_clf.fit(X_all, ys)
 
